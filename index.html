@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico de Automação — Zum Post × Cloud Humans</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --white: #FFFFFF;
+    --bg: #F5F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F7F6F2;
+    --border: #E8E6E0;
+    --border-light: #F0EEE9;
+
+    /* Cloud Humans brand */
+    --ch-orange: #E8602C;
+    --ch-orange-light: #FFF0EB;
+    --ch-orange-mid: #FBDDD2;
+    --ch-dark: #141414;
+    --ch-text: #1C1C1C;
+    --ch-muted: #6B6B6B;
+    --ch-dim: #A8A8A8;
+
+    /* Semantic */
+    --green: #16A34A;
+    --green-light: #F0FDF4;
+    --green-mid: #DCFCE7;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --red-mid: #FEE2E2;
+    --blue: #2563EB;
+    --blue-light: #EFF6FF;
+    --purple: #7C3AED;
+    --purple-light: #F5F3FF;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --amber-mid: #FEF3C7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ch-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 18px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  /* Logos */
+  .logos {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .logo-ch img { height: 28px; width: auto; }
+  .logo-divider {
+    width: 1px; height: 28px;
+    background: var(--border);
+  }
+  .logo-zumpost img { height: 22px; width: auto; }
+
+  /* CH logo SVG fallback */
+  .ch-logo-svg {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ch-circles { position: relative; width: 36px; height: 26px; }
+  .ch-circles span {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    top: 3px;
+  }
+  .ch-c1 { background: #F2C0A8; left: 0; }
+  .ch-c2 { background: #E8602C; left: 10px; }
+  .ch-c3 { background: #F2C0A8; left: 5px; top: 10px; }
+  .ch-name { font-size: 14px; font-weight: 700; color: var(--ch-dark); letter-spacing: -0.3px; }
+
+  .header-right {
+    text-align: right;
+  }
+  .header-right .doc-title {
+    font-size: 13px; font-weight: 600; color: var(--ch-text);
+  }
+  .header-right .doc-sub {
+    font-size: 11px; color: var(--ch-muted); margin-top: 2px;
+  }
+
+  /* KPI STRIP */
+  .kpi-strip {
+    display: flex;
+    padding: 16px 0;
+    gap: 0;
+  }
+  .kpi {
+    flex: 1;
+    padding: 8px 20px;
+    border-right: 1px solid var(--border-light);
+  }
+  .kpi:last-child { border-right: none; }
+  .kpi-value {
+    font-size: 24px; font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .kpi-label {
+    font-size: 11px; color: var(--ch-muted);
+    margin-top: 3px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .kpi.orange .kpi-value { color: var(--ch-orange); }
+  .kpi.green .kpi-value { color: var(--green); }
+  .kpi.red .kpi-value { color: var(--red); }
+  .kpi.dark .kpi-value { color: var(--ch-dark); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-top: 0;
+  }
+  .tab-btn {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    color: var(--ch-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--ch-text); }
+  .tab-btn.active { color: var(--ch-orange); border-bottom-color: var(--ch-orange); font-weight: 600; }
+
+  /* ─── CONTENT ─── */
+  .content { padding: 36px 48px; max-width: 1060px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── COMPONENTS ─── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .section-label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--ch-orange);
+    margin-bottom: 8px;
+  }
+  .section-h2 {
+    font-size: 20px; font-weight: 800;
+    color: var(--ch-dark); letter-spacing: -0.5px;
+    margin-bottom: 12px; line-height: 1.3;
+  }
+  .section-body {
+    font-size: 14px; color: var(--ch-muted);
+    line-height: 1.75; margin-bottom: 12px;
+  }
+  .section-body:last-child { margin-bottom: 0; }
+  .section-body strong { color: var(--ch-text); font-weight: 600; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .badge.orange { background: var(--ch-orange-light); color: var(--ch-orange); }
+  .badge.green { background: var(--green-light); color: var(--green); }
+  .badge.red { background: var(--red-light); color: var(--red); }
+  .badge.blue { background: var(--blue-light); color: var(--blue); }
+  .badge.purple { background: var(--purple-light); color: var(--purple); }
+  .badge.amber { background: var(--amber-light); color: var(--amber); }
+  .badge.gray { background: var(--surface2); color: var(--ch-muted); }
+
+  /* ─── STORYTELLING TAB ─── */
+  .story-block { margin-bottom: 36px; }
+  .story-block:last-child { margin-bottom: 0; }
+
+  .step-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .step {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .step-num {
+    min-width: 28px; height: 28px; border-radius: 50%;
+    background: var(--ch-orange); color: white;
+    font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title { font-weight: 600; color: var(--ch-dark); font-size: 13px; margin-bottom: 3px; }
+  .step-desc { font-size: 12px; color: var(--ch-muted); line-height: 1.55; }
+
+  .input-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-top: 16px;
+  }
+  .input-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .input-card .i-icon { font-size: 20px; margin-bottom: 8px; }
+  .input-card .i-title { font-weight: 600; color: var(--ch-dark); font-size: 13px; margin-bottom: 4px; }
+  .input-card .i-desc { font-size: 12px; color: var(--ch-muted); line-height: 1.5; }
+
+  .carrier-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-top: 16px;
+  }
+  .carrier-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+    border-top: 3px solid;
+  }
+  .carrier-card.jadlog { border-top-color: var(--green); }
+  .carrier-card.loggi { border-top-color: var(--red); }
+  .carrier-card.jt { border-top-color: var(--amber); }
+  .carrier-card .c-name { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--ch-dark); }
+  .carrier-card .c-desc { font-size: 12px; color: var(--ch-muted); line-height: 1.55; }
+
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--ch-orange-light); border: 1px solid var(--ch-orange-mid);
+    border-radius: 10px; padding: 16px 18px; margin-top: 16px;
+  }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout-text { font-size: 13px; color: var(--ch-text); line-height: 1.65; }
+  .callout-text strong { color: var(--ch-orange); font-weight: 600; }
+
+  /* ─── ANALYSIS TAB ─── */
+  .tab-title {
+    font-size: 16px; font-weight: 700; color: var(--ch-dark);
+    margin-bottom: 16px; margin-top: 28px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tab-title:first-child { margin-top: 0; }
+
+  .analysis-table {
+    width: 100%; border-collapse: collapse;
+    background: var(--white); border-radius: 12px;
+    overflow: hidden; border: 1px solid var(--border);
+  }
+  .analysis-table th {
+    background: var(--surface2); padding: 11px 14px;
+    text-align: left; font-size: 10px; font-weight: 700;
+    color: var(--ch-muted); text-transform: uppercase; letter-spacing: 0.6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .analysis-table td {
+    padding: 13px 14px; border-bottom: 1px solid var(--border-light);
+    font-size: 13px; vertical-align: middle;
+  }
+  .analysis-table tr:last-child td { border-bottom: none; }
+  .analysis-table .total-row td {
+    background: var(--surface2); font-weight: 700;
+    border-top: 1px solid var(--border);
+  }
+  .analysis-table tr:hover td { background: #FAFAF8; }
+  .analysis-table .total-row:hover td { background: var(--surface2); }
+
+  .cat-name { font-weight: 600; color: var(--ch-dark); font-size: 13px; }
+  .cat-sub { font-size: 11px; color: var(--ch-dim); margin-top: 2px; }
+
+  .progress-bar {
+    width: 80px; height: 5px; background: var(--border);
+    border-radius: 3px; overflow: hidden; margin-top: 5px;
+  }
+  .progress-fill { height: 100%; border-radius: 3px; }
+  .pct { font-size: 13px; font-weight: 700; }
+  .pct.green { color: var(--green); }
+  .pct.red { color: var(--red); }
+  .pct.gray { color: var(--ch-dim); }
+  .pct.amber { color: var(--amber); }
+
+  /* proativo grid */
+  .proativo-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 14px;
+  }
+  .flow-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .flow-card.span2 { grid-column: span 2; }
+  .fc-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .fc-title { font-size: 13px; font-weight: 600; color: var(--ch-dark); margin-bottom: 6px; }
+  .fc-count { font-size: 22px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+  .fc-desc { font-size: 12px; color: var(--ch-muted); line-height: 1.5; }
+  .fc-bar { height: 4px; border-radius: 2px; margin-top: 10px; }
+
+  /* result banner */
+  .result-banner {
+    background: var(--ch-dark); border-radius: 12px;
+    padding: 24px 28px; margin-top: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 20px;
+  }
+  .rb-left .rb-label { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .rb-left .rb-value { font-size: 52px; font-weight: 900; color: var(--ch-orange); line-height: 1; letter-spacing: -2px; }
+  .rb-left .rb-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 5px; }
+  .rb-right { display: flex; flex-direction: column; gap: 10px; }
+  .rb-stat { display: flex; align-items: center; gap: 10px; }
+  .rb-stat .rs-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .rb-stat .rs-label { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .rb-stat .rs-value { font-size: 18px; font-weight: 800; color: white; margin-left: auto; padding-left: 16px; }
+  .rb-bar-wrap { width: 100%; }
+  .rb-bar {
+    display: flex; height: 8px; border-radius: 4px; overflow: hidden;
+    width: 260px;
+  }
+
+  /* ─── SCALE TAB ─── */
+  .scale-note {
+    background: var(--amber-light); border: 1px solid var(--amber-mid);
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 24px;
+    font-size: 13px; color: var(--ch-text); line-height: 1.65;
+  }
+  .scale-note strong { color: var(--amber); }
+
+  .scale-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 24px;
+  }
+  .scale-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .scale-card.featured { border-color: var(--ch-orange); background: var(--ch-orange-light); }
+  .sc-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ch-muted); margin-bottom: 8px; }
+  .scale-card.featured .sc-label { color: var(--ch-orange); }
+  .sc-value { font-size: 36px; font-weight: 900; letter-spacing: -1.5px; color: var(--ch-dark); line-height: 1; }
+  .scale-card.featured .sc-value { color: var(--ch-orange); }
+  .sc-sub { font-size: 12px; color: var(--ch-muted); margin-top: 6px; }
+
+  .scale-table {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .st-header {
+    background: var(--surface2); padding: 12px 18px;
+    display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr;
+    gap: 8px; border-bottom: 1px solid var(--border);
+    font-size: 10px; font-weight: 700; color: var(--ch-muted);
+    text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .st-row {
+    padding: 13px 18px;
+    display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr;
+    gap: 8px; border-bottom: 1px solid var(--border-light);
+    align-items: center;
+  }
+  .st-row:last-child { border-bottom: none; }
+  .st-row.total { background: var(--surface2); font-weight: 700; border-top: 1px solid var(--border); }
+  .st-row.total.orange { background: var(--ch-orange-light); border-top-color: var(--ch-orange-mid); }
+  .st-cat { font-size: 13px; color: var(--ch-text); }
+  .st-val { font-size: 13px; text-align: right; color: var(--ch-muted); }
+  .st-val.strong { font-weight: 700; color: var(--ch-dark); }
+  .st-val.orange { color: var(--ch-orange); font-weight: 700; }
+  .st-val.green { color: var(--green); font-weight: 700; }
+  .st-val.red { color: var(--red); }
+
+  .insight-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    margin-top: 24px;
+  }
+  .insight-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+  }
+  .ic-title {
+    font-size: 13px; font-weight: 700; color: var(--ch-dark);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 7px;
+  }
+  .ic-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .ic-body { font-size: 12px; color: var(--ch-muted); line-height: 1.65; }
+  .ic-body strong { color: var(--ch-text); font-weight: 600; }
+
+  .footnote {
+    margin-top: 28px; padding: 14px 18px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; font-size: 11px; color: var(--ch-dim); line-height: 1.65;
+  }
+  .footnote strong { color: var(--ch-muted); }
+
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  @media (max-width: 768px) {
+    .content, .header { padding-left: 20px; padding-right: 20px; }
+    .input-grid, .carrier-grid, .scale-cards, .insight-grid { grid-template-columns: 1fr; }
+    .proativo-grid { grid-template-columns: 1fr; }
+    .flow-card.span2 { grid-column: span 1; }
+    .kpi-strip { flex-wrap: wrap; }
+    .kpi { min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<div class="header">
+  <div class="header-top">
+    <div class="logos">
+      <!-- Cloud Humans Logo -->
+      <div class="ch-logo-svg">
+        <svg width="86" height="24" viewBox="0 0 86 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 3 overlapping circles -->
+          <ellipse cx="10" cy="14" rx="9" ry="9" fill="#F5C3AD" opacity="0.9"/>
+          <ellipse cx="18" cy="10" rx="9" ry="9" fill="#E8602C"/>
+          <ellipse cx="14" cy="17" rx="7" ry="7" fill="#F5C3AD" opacity="0.7"/>
+          <text x="30" y="17" font-family="Inter,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#141414" letter-spacing="-0.3">Cloud Humans</text>
+        </svg>
+      </div>
+      <div class="logo-divider"></div>
+      <!-- Zum Post Logo -->
+      <img src="https://zumpost.com/build/assets/logo-B3IXu1Mc.png" alt="Zum Post" style="height:20px;width:auto;" onerror="this.style.display='none';this.nextSibling.style.display='flex';">
+      <div style="display:none;align-items:center;gap:6px;">
+        <div style="width:20px;height:20px;background:#FF6B00;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-size:10px;font-weight:800;">Z</span>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#141414;">Zum Post</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="doc-title">Diagnóstico de Automação de CX</div>
+      <div class="doc-sub">Base: Maio 2026 &nbsp;·&nbsp; Elaborado por Cloud Humans</div>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi dark">
+      <div class="kpi-value">320</div>
+      <div class="kpi-label">Tickets/mês (base maio)</div>
+    </div>
+    <div class="kpi orange">
+      <div class="kpi-value">~57%</div>
+      <div class="kpi-label">Teto de retenção por IA</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-value">~183</div>
+      <div class="kpi-label">Tickets retidos pela IA/mês</div>
+    </div>
+    <div class="kpi red">
+      <div class="kpi-value">~137</div>
+      <div class="kpi-label">Tickets → CX humano/mês</div>
+    </div>
+    <div class="kpi dark">
+      <div class="kpi-value">3×</div>
+      <div class="kpi-label">Crescimento de volume previsto</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('story', this)">📖 Como chegamos aqui</button>
+    <button class="tab-btn" onclick="showTab('analysis', this)">📊 Análise por Categoria</button>
+    <button class="tab-btn" onclick="showTab('scale', this)">🚀 Projeção de Escala</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ CONTENT ═══════════════════════════ -->
+<div class="content">
+
+  <!-- ══════ TAB 1: STORYTELLING ══════ -->
+  <div id="tab-story" class="tab-panel active">
+
+    <div class="story-block">
+      <div class="section-label">Contexto</div>
+      <div class="section-h2">Quem é a Zum Post</div>
+      <div class="card" style="padding:22px 24px;">
+        <p class="section-body">A <strong>Zum Post</strong> é uma logtech B2B que conecta e-commerces às maiores transportadoras do Brasil — JadLog, Loggi e J&T Express. Seu cliente direto é o <strong>lojista</strong>, que usa a plataforma para comparar fretes, gerar etiquetas e rastrear entregas. O consumidor final é o destinatário, mas o relacionamento de CX acontece com os lojistas parceiros.</p>
+        <p class="section-body">A operação ganhou escala recente: a entrada da <strong>OLX como parceiro</strong> aumentou o volume de transações em 30% só em SP e BH, com novas praças sendo abertas. A meta declarada é <strong>triplicar o volume de transações</strong> nos próximos meses — o que torna a automação de CX não apenas conveniente, mas estruturalmente necessária para crescer sem triplicar o time.</p>
+      </div>
+    </div>
+
+    <div class="story-block">
+      <div class="section-label">Metodologia</div>
+      <div class="section-h2">O que analisamos — e como</div>
+      <div class="card" style="padding:22px 24px;">
+        <p class="section-body">Este diagnóstico foi construído <strong>sem acesso direto ao helpdesk</strong> da Zum Post. Em vez de varrer tickets reais, usamos os materiais enviados pelo próprio time como fonte primária: fluxogramas detalhados, volumetria de maio e o guia de processos internos.</p>
+      </div>
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Mapeamento da volumetria</div>
+            <div class="step-desc">Receptivo (200 tickets/mês) + Proativo (120 tickets/mês) = 320 tickets base. Cada categoria foi identificada com seu percentual do total e o intent de automação declarado pelo próprio time da Zum Post.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Análise fluxo a fluxo (Atraso V2 + Proativo V2)</div>
+            <div class="step-desc">Revisamos cada nó dos dois fluxos principais. Para cada decisão, classificamos o desfecho como IA resolve, CX humano ou aguardo. Isso nos deu a taxa de retenção real por caminho — não uma estimativa global.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Análise do processo de Acareação</div>
+            <div class="step-desc">O guia de processo revelou uma diferença crítica: JadLog opera 100% via e-mail (automatizável), enquanto Loggi exige acesso ao portal físico com interação humana. Sem esse documento, teríamos superestimado o teto de automação em ~10-12 pontos percentuais.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">Estimativa conservadora para variáveis não informadas</div>
+            <div class="step-desc">O split de transportadoras no proativo não foi fornecido. Usamos as proporções do receptivo (JadLog/J&T ~73%, Loggi ~27%) como proxy. Taxa de não-resposta estimada em 30% — mais alta que B2C por ser operação B2B com lojistas.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-block">
+      <div class="section-label">Dado mais importante</div>
+      <div class="section-h2">A transportadora define tudo</div>
+      <div class="carrier-grid">
+        <div class="carrier-card jadlog">
+          <div style="margin-bottom:8px;"><span class="badge green">Alta automação</span></div>
+          <div class="c-name">JadLog</div>
+          <div class="c-desc">Contato 100% via e-mail. A IA abre tickets, envia templates, aguarda resposta e encaminha o retorno ao cliente — sem toque humano na maioria dos casos. É a transportadora que mais viabiliza automação e representa a maior fatia do receptivo (33%).</div>
+        </div>
+        <div class="carrier-card loggi">
+          <div style="margin-bottom:8px;"><span class="badge red">Baixa automação</span></div>
+          <div class="c-name">Loggi</div>
+          <div class="c-desc">Atrasos vão direto para humano. Acareações exigem acesso ao portal físico da Loggi. Os 32% do receptivo que envolvem Loggi são o principal limitador de automação — e esse gargalo é estrutural, não de configuração.</div>
+        </div>
+        <div class="carrier-card jt">
+          <div style="margin-bottom:8px;"><span class="badge amber">Média automação</span></div>
+          <div class="c-name">J&T Express</div>
+          <div class="c-desc">Agrupada com JadLog nos fluxos. Atrasos são tratados via conversa paralela por e-mail, seguindo a mesma lógica automatizável. Não aparece isolada na volumetria de maio, mas seu tratamento beneficia a automação.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-block">
+      <div class="section-label">Insumos</div>
+      <div class="section-h2">Materiais utilizados na análise</div>
+      <div class="input-grid">
+        <div class="input-card">
+          <div class="i-icon">📊</div>
+          <div class="i-title">Volumetria de Maio</div>
+          <div class="i-desc">Breakdown completo do receptivo em 5 categorias e volume total do proativo. Base numérica central do diagnóstico.</div>
+        </div>
+        <div class="input-card">
+          <div class="i-icon">🔀</div>
+          <div class="i-title">Fluxograma Atraso V2</div>
+          <div class="i-desc">Fluxo receptivo com todos os caminhos por transportadora, incluindo conversa paralela D+2 e lógica de devolução.</div>
+        </div>
+        <div class="input-card">
+          <div class="i-icon">🔀</div>
+          <div class="i-title">Fluxograma Proativo V2</div>
+          <div class="i-desc">Fluxo de webhook para problema de entrega detectado. Inclui não-resposta, ramificação por operadora e Hard Close.</div>
+        </div>
+        <div class="input-card">
+          <div class="i-icon">📄</div>
+          <div class="i-title">Guia de Acareação</div>
+          <div class="i-desc">Processo passo a passo por transportadora. Revelou que Loggi exige portal físico e JadLog opera 100% e-mail — dado decisivo.</div>
+        </div>
+        <div class="input-card">
+          <div class="i-icon">✉️</div>
+          <div class="i-title">Contexto escrito do time</div>
+          <div class="i-desc">Regras de roteamento por transportadora, prazos e ações esperadas da nova ferramenta de atendimento.</div>
+        </div>
+        <div class="input-card">
+          <div class="i-icon">🌐</div>
+          <div class="i-title">Site Zum Post</div>
+          <div class="i-desc">Contexto de negócio: posicionamento como logtech B2B, integração com marketplaces e estratégia de escala com OLX.</div>
+        </div>
+      </div>
+      <div class="callout">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-text"><strong>Nota metodológica:</strong> este diagnóstico foi elaborado sem acesso a tickets reais de helpdesk. Os percentuais de retenção são calculados com base nos fluxos declarados e na volumetria fornecida. Com acesso ao histórico real (Zendesk, Freshdesk etc.), os números poderiam ser refinados — mas a estrutura da análise já sustenta decisões de implementação.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB 2: ANÁLISE ══════ -->
+  <div id="tab-analysis" class="tab-panel">
+
+    <div class="tab-title">
+      Receptivo
+      <span class="badge blue">200 tickets/mês</span>
+    </div>
+
+    <table class="analysis-table">
+      <thead>
+        <tr>
+          <th style="width:30%">Categoria</th>
+          <th>Tickets/mês</th>
+          <th>% Receptivo</th>
+          <th>Modelo</th>
+          <th>Retenção IA</th>
+          <th>Retidos</th>
+          <th>→ Humano</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="cat-name">Atrasos — JadLog</div>
+            <div class="cat-sub">Consulta API → conversa paralela e-mail D+2</div>
+          </td>
+          <td><strong>66</strong></td>
+          <td>33%</td>
+          <td><span class="badge green">IA total</span></td>
+          <td>
+            <span class="pct green">100%</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
+          </td>
+          <td style="font-weight:700;color:var(--green)">66</td>
+          <td style="color:var(--ch-dim)">0</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Atrasos — Loggi</div>
+            <div class="cat-sub">Triage por IA, confirmado atraso → fila CX imediato</div>
+          </td>
+          <td><strong>24</strong></td>
+          <td>12%</td>
+          <td><span class="badge red">CX humano</span></td>
+          <td>
+            <span class="pct red">0%</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%;background:var(--red)"></div></div>
+          </td>
+          <td style="color:var(--ch-dim)">0</td>
+          <td style="font-weight:700;color:var(--red)">24</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Acareação — Loggi</div>
+            <div class="cat-sub">Exige portal Loggi físico + visita de campo (D+3/D+6)</div>
+          </td>
+          <td><strong>40</strong></td>
+          <td>20%</td>
+          <td><span class="badge red">CX humano</span></td>
+          <td>
+            <span class="pct red">0%</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:0%;background:var(--red)"></div></div>
+          </td>
+          <td style="color:var(--ch-dim)">0</td>
+          <td style="font-weight:700;color:var(--red)">40</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Acareação — JadLog</div>
+            <div class="cat-sub">Contato 100% via e-mail, templates padronizados (D+1/D+6)</div>
+          </td>
+          <td><strong>30</strong></td>
+          <td>15%</td>
+          <td><span class="badge amber">Majoritariamente IA</span></td>
+          <td>
+            <span class="pct amber">~80%</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--amber)"></div></div>
+          </td>
+          <td style="font-weight:700;color:var(--amber)">24</td>
+          <td style="color:var(--ch-dim)">6</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Dúvidas de Status</div>
+            <div class="cat-sub">Informativos — IA consulta API e explica etapas do pacote</div>
+          </td>
+          <td><strong>20</strong></td>
+          <td>10%</td>
+          <td><span class="badge green">IA total</span></td>
+          <td>
+            <span class="pct green">~95%</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:95%;background:var(--green)"></div></div>
+          </td>
+          <td style="font-weight:700;color:var(--green)">19</td>
+          <td style="color:var(--ch-dim)">1</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cat-name">Outras demandas</div>
+            <div class="cat-sub">Demandas gerais não especificadas (10% restantes)</div>
+          </td>
+          <td><strong>20</strong></td>
+          <td>10%</td>
+          <td><span class="badge gray">Estimativa</span></td>
+          <td>
+            <span class="pct gray">~20%</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--ch-dim)"></div></div>
+          </td>
+          <td style="color:var(--ch-dim)">4</td>
+          <td style="color:var(--ch-dim)">16</td>
+        </tr>
+        <tr class="total-row">
+          <td><strong>TOTAL RECEPTIVO</strong></td>
+          <td><strong>200</strong></td>
+          <td><strong>100%</strong></td>
+          <td></td>
+          <td><span class="pct orange" style="color:var(--ch-orange);font-size:15px;">56.5%</span></td>
+          <td style="color:var(--green);font-size:16px;font-weight:800;">113</td>
+          <td style="color:var(--red);font-size:16px;font-weight:800;">87</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <div class="tab-title">
+      Proativo
+      <span class="badge orange">120 tickets/mês</span>
+      <span style="font-size:12px;color:var(--ch-muted);font-weight:400;">Webhook MCP detecta problema de entrega</span>
+    </div>
+
+    <div class="card" style="padding:16px 18px;margin-bottom:14px;">
+      <p style="font-size:13px;color:var(--ch-muted);line-height:1.65;">O fluxo proativo é <strong style="color:var(--ch-text)">inteiramente iniciado pela IA</strong> — não há ticket aberto pelo cliente. O MCP detecta alertas de tracking (endereço errado, ausente, recusou) e a IA contata o lojista por e-mail. A partir daí, o caminho se ramifica conforme a resposta do cliente e a transportadora do pacote.</p>
+    </div>
+
+    <div class="proativo-grid">
+      <div class="flow-card">
+        <div class="fc-label" style="color:var(--green)">✓ IA fecha</div>
+        <div class="fc-title">Sem resposta (2 dias úteis)</div>
+        <div class="fc-count" style="color:var(--green)">~36</div>
+        <div class="fc-desc">~30% dos lojistas B2B não respondem no prazo. IA envia e-mail de encerramento e fecha automaticamente.</div>
+        <div class="fc-bar" style="background:var(--green)"></div>
+      </div>
+      <div class="flow-card">
+        <div class="fc-label" style="color:var(--red)">→ CX humano</div>
+        <div class="fc-title">Respondeu → Loggi</div>
+        <div class="fc-count" style="color:var(--red)">~23</div>
+        <div class="fc-desc">~27% dos respondentes têm pacotes Loggi. Derivação imediata para fila CX — sem tratativa automatizável disponível.</div>
+        <div class="fc-bar" style="background:var(--red)"></div>
+      </div>
+      <div class="flow-card">
+        <div class="fc-label" style="color:var(--red)">→ CX humano</div>
+        <div class="fc-title">Respondeu → JadLog/J&T + devolução</div>
+        <div class="fc-count" style="color:var(--red)">~12</div>
+        <div class="fc-desc">~20% dos casos JadLog/J&T têm tracking de devolução. Exige tratativa de estorno — derivação imediata.</div>
+        <div class="fc-bar" style="background:var(--red)"></div>
+      </div>
+      <div class="flow-card">
+        <div class="fc-label" style="color:var(--green)">✓ IA fecha</div>
+        <div class="fc-title">Respondeu → JadLog/J&T + OK da operadora</div>
+        <div class="fc-count" style="color:var(--green)">~34</div>
+        <div class="fc-desc">IA abre conversa paralela com a operadora, recebe confirmação de nova tentativa e avisa o lojista. Zero toque humano.</div>
+        <div class="fc-bar" style="background:var(--green)"></div>
+      </div>
+      <div class="flow-card span2">
+        <div class="fc-label" style="color:var(--amber)">→ CX humano</div>
+        <div class="fc-title">Respondeu → JadLog/J&T + outra resposta da operadora</div>
+        <div class="fc-count" style="color:var(--amber)">~15</div>
+        <div class="fc-desc">~30% dos casos JadLog sem devolução recebem resposta ambígua ou negativa da operadora. Sem rota automatizável — deriva para humano.</div>
+        <div class="fc-bar" style="background:var(--amber)"></div>
+      </div>
+    </div>
+
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:13px;color:var(--ch-muted);">Total proativo automatizado</span>
+        <div style="display:flex;gap:20px;align-items:center;">
+          <span><strong style="color:var(--green);font-size:18px;">~70</strong> <span style="font-size:12px;color:var(--ch-muted);">retidos pela IA (58%)</span></span>
+          <span><strong style="color:var(--red);font-size:18px;">~50</strong> <span style="font-size:12px;color:var(--ch-muted);">→ CX humano (42%)</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT BANNER -->
+    <div class="result-banner">
+      <div class="rb-left">
+        <div class="rb-label">Teto de retenção global · receptivo + proativo</div>
+        <div class="rb-value">~57%</div>
+        <div class="rb-sub">183 tickets/mês retidos pela IA de 320 totais</div>
+      </div>
+      <div>
+        <div class="rb-bar" style="margin-bottom:8px;">
+          <div style="background:var(--green);width:57.2%;height:8px;border-radius:4px 0 0 4px;"></div>
+          <div style="background:var(--red);width:42.8%;height:8px;border-radius:0 4px 4px 0;"></div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:11px;">
+          <span style="color:rgba(255,255,255,0.6);">■ <span style="color:var(--green)">IA (57%)</span> &nbsp; ■ <span style="color:var(--red)">Humano (43%)</span></span>
+        </div>
+      </div>
+      <div class="rb-right">
+        <div class="rb-stat">
+          <div class="rs-dot" style="background:var(--green)"></div>
+          <span class="rs-label">IA fecha</span>
+          <span class="rs-value" style="color:var(--green)">183</span>
+        </div>
+        <div class="rb-stat">
+          <div class="rs-dot" style="background:var(--red)"></div>
+          <span class="rs-label">→ CX humano</span>
+          <span class="rs-value" style="color:var(--red)">137</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB 3: ESCALA ══════ -->
+  <div id="tab-scale" class="tab-panel">
+
+    <div class="scale-note">
+      A Zum Post declarou como meta <strong>triplicar o volume de transações</strong> nos próximos meses. Usando o teto de retenção de ~57%, projetamos o impacto da automação em 3 cenários: base atual (maio), volume intermediário (2×) e volume alvo (3×).
+    </div>
+
+    <div class="scale-cards">
+      <div class="scale-card">
+        <div class="sc-label">Hoje — Base Maio</div>
+        <div class="sc-value">320</div>
+        <div class="sc-sub">tickets/mês</div>
+      </div>
+      <div class="scale-card">
+        <div class="sc-label">Intermediário — 2×</div>
+        <div class="sc-value" style="color:var(--blue)">640</div>
+        <div class="sc-sub">tickets/mês</div>
+      </div>
+      <div class="scale-card featured">
+        <div class="sc-label">Alvo — 3×</div>
+        <div class="sc-value">960</div>
+        <div class="sc-sub">tickets/mês (meta declarada)</div>
+      </div>
+    </div>
+
+    <div class="scale-table">
+      <div class="st-header">
+        <div>Métrica</div>
+        <div style="text-align:right">Base (320)</div>
+        <div style="text-align:right">2× (640)</div>
+        <div style="text-align:right">3× (960)</div>
+      </div>
+      <div class="st-row">
+        <div class="st-cat">Tickets totais/mês</div>
+        <div class="st-val">320</div>
+        <div class="st-val">640</div>
+        <div class="st-val strong">960</div>
+      </div>
+      <div class="st-row">
+        <div class="st-cat">Retidos pela IA (~57%)</div>
+        <div class="st-val green">183</div>
+        <div class="st-val green">365</div>
+        <div class="st-val green" style="font-size:15px;">549</div>
+      </div>
+      <div class="st-row">
+        <div class="st-cat">→ CX humano (~43%)</div>
+        <div class="st-val red">137</div>
+        <div class="st-val red">275</div>
+        <div class="st-val red">411</div>
+      </div>
+      <div class="st-row">
+        <div class="st-cat" style="color:var(--ch-muted)">Sem automação: carga total de CX</div>
+        <div class="st-val">320</div>
+        <div class="st-val red">640</div>
+        <div class="st-val red" style="font-size:15px;">960</div>
+      </div>
+      <div class="st-row total orange">
+        <div class="st-cat"><strong>Tickets absorvidos pela IA a 3× (vs. sem automação)</strong></div>
+        <div class="st-val">—</div>
+        <div class="st-val">—</div>
+        <div class="st-val orange" style="font-size:16px;">549 tickets/mês</div>
+      </div>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="ic-title">
+          <div class="ic-dot" style="background:var(--green)"></div>
+          Alavanca principal: JadLog
+        </div>
+        <div class="ic-body">A JadLog responde por <strong>~48% de toda a automação do receptivo</strong>. É o motor do teto de 57%. O fato de o contato ser 100% via e-mail é o habilitador técnico — sem isso, o teto cairia para ~25%.</div>
+      </div>
+      <div class="insight-card">
+        <div class="ic-title">
+          <div class="ic-dot" style="background:var(--red)"></div>
+          Gargalo estrutural: Loggi
+        </div>
+        <div class="ic-body">32% do receptivo vai para humano exclusivamente por causa da Loggi (atrasos + acareação via portal). <strong>Se a Loggi abrir API ou e-mail para contato</strong>, o teto de automação sobe para ~75%+.</div>
+      </div>
+      <div class="insight-card">
+        <div class="ic-title">
+          <div class="ic-dot" style="background:var(--ch-orange)"></div>
+          Proativo é um diferencial de escala
+        </div>
+        <div class="ic-body">O fluxo proativo tem <strong>automação intrínseca</strong> — a IA detecta o problema antes do cliente reclamar. A 3×, isso representa ~360 lojistas notificados proativamente por mês sem esforço humano adicional.</div>
+      </div>
+      <div class="insight-card">
+        <div class="ic-title">
+          <div class="ic-dot" style="background:var(--purple)"></div>
+          Headcount não precisa crescer proporcional
+        </div>
+        <div class="ic-body">Triplicar o volume sem automação = triplicar o CX. Com 57% de retenção, <strong>o time de CX cresce de ~137 para ~411 tickets/mês</strong> — não de 320 para 960. Essa diferença cobre o custo da plataforma com folga.</div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <strong>Premissas:</strong> Volumetria base = maio 2026 (120 proativo + 200 receptivo). Teto de retenção calculado fluxo a fluxo com base nos materiais fornecidos. Split de transportadoras no proativo estimado a partir das proporções do receptivo. Taxa de não-resposta proativo = 30% (perfil B2B). Categoria "Outras demandas" (10%) usa estimativa conservadora de 20% por ausência de detalhamento. Crescimento baseado em declaração da Zum Post sobre OLX e estratégia comercial.
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function showTab(tab, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
